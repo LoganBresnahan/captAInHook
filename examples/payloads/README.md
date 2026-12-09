@@ -200,8 +200,12 @@ and TTL arithmetic live in tested C#, not a shell script):
 events are** — registration is configuration (ADR-0016 d5/d7): the planner
 degrades against the harness's declared verbs, so a misclassified entry
 noops rather than losing mail. Which events you register the digest on IS
-your deployment's delivery capability; the Stop/reconcile seam is not wired
-for claude-code yet (its spec declares no Stop effects — ADR-0016 phase 5).
+your deployment's delivery capability. A third entry on `Stop` with
+`--seam reconcile` delivers at turn end: pending mail blocks the Stop once,
+with the digest as the reason, so the agent reads it before it finishes, and
+the cursor's advance lets the next Stop through (claude-code declares `decide`
+on Stop since ADR-0016's `stop-reconcile-seam` slice; the loop guard is in
+the repo's `doc/flow/mailbox-bus.md`).
 Mail lands on the bus from anything that can run a process:
 `printf '{...envelope...}' | captainHook mail send`.
 
