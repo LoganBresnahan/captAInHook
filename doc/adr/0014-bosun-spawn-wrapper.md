@@ -8,11 +8,16 @@ docs are in; d5 (`--pdeathsig`) remains deferred as decided. What is NOT yet
 done is the live cutover — `/deploy` must run for the first rung to be in force
 on the maintainer's own hooks; until then a dev tree still resolves `setsid(1)`
 by design.
+**Amended 2026-10-19:** the pin moved to bosun **v0.2.0**, a Rust port with the same flags,
+exit codes and refusals, built natively per target (v0.1.0's cross-compiled x86_64-macos
+bytes segfaulted under the engine on Intel Macs; commit af8d72b). Where this ADR says Zig,
+`src/main.zig` or the ziglang.org toolchain, read Rust, `src/main.rs`/`src/lib.rs` and the
+toolchain pinned in bosun's `rust-toolchain.toml`. The decisions are unchanged.
 **Date:** 2026-08-11
 **Amends:** [ADR-0010](0010-exec-handlers.md) decision 6 (the kill discipline's
 spawn half) and [ADR-0012](0012-distribution-and-platform-targets.md) N2's
 accepted macOS baseline.
-**Companion repo:** <https://github.com/LoganBresnahan/bosun> (MIT, Zig).
+**Companion repo:** <https://github.com/LoganBresnahan/bosun> (MIT; Rust since v0.2.0, Zig in v0.1.0).
 **Evidence:** [doc/port/go-port-inventory.md](../port/go-port-inventory.md)
 § Probes; [ADR-0013](0013-tri-platform-and-the-language-question.md) Findings 3–6.
 
@@ -172,7 +177,7 @@ executable, no NIF required.
 
 | decision | lives in |
 |---|---|
-| the wrapper itself | <https://github.com/LoganBresnahan/bosun> (src/main.zig; test/smoke.sh is the behavioral contract) |
+| the wrapper itself | <https://github.com/LoganBresnahan/bosun> (src/main.rs + src/lib.rs since v0.2.0, src/main.zig in v0.1.0; test/smoke.sh is the behavioral contract) |
 | d1/d2 — the three-rung seam | `ProcessGroup.SpawnPrefix` + `ProcessGroup.Resolve(baseDir, PATH)` + the process-wide `ProcessGroup.Prefix` (`dotnet/captainHook/Handlers/ProcessGroup.cs`); argv assembled per rung in `ExecHandler.BuildPsi` (bosun's mandatory `--`); `ExecHandler.Pgrouped` reads `Prefix.Pgroup` |
 | d2 — trail visibility | `spawner=bosun\|setsid\|none` on `exec.spawn`, emitted by BOTH modes (`ExecHandler.HandleAsync`, `ResidentExecHandler`); the degrade keeps its existing `pgroup=false` |
 | d1/d2 pinned by | `SpawnPrefixTests` — rung order (co-located bosun beats an available setsid), non-executable fall-through, PATH scan, both-absent degrade, null inputs, per-rung argv, and the bosun `--` contract driven through a REAL in-place exec (a dropped terminator fails there, not on a live deploy). The 22 former `SetsidPath is null` guards are now rung-explicit (`!ProcessGroup.Prefix.Pgroup`) |
